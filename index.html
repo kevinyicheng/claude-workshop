@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1207;
+    --paper: #fdf8f0;
+    --cream: #f5ede0;
+    --amber: #d4820a;
+    --amber-light: #f5c842;
+    --amber-pale: #fef9e8;
+    --rust: #c0441a;
+    --teal: #0f6e56;
+    --teal-light: #1d9e75;
+    --accent: #e8a020;
+    --muted: #7a6a55;
+    --border: rgba(26,18,7,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Space Grotesk', 'Noto Serif TC', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+  }
+
+  /* ──────────────── NAV ──────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(253,248,240,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 100%;
+    height: 1.5px; background: var(--amber);
+    transition: right 0.25s ease;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a:hover::after { right: 0; }
+  .nav-cta {
+    background: var(--ink);
+    color: var(--paper) !important;
+    padding: 0.5rem 1.4rem;
+    border-radius: 2px;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    transition: background 0.2s, transform 0.15s !important;
+  }
+  .nav-cta:hover { background: var(--amber) !important; color: var(--ink) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* ──────────────── HERO ──────────────── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 7rem 4rem 4rem;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-text {
+    position: absolute;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 22vw;
+    font-weight: 900;
+    color: rgba(212,130,10,0.05);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+    letter-spacing: -0.02em;
+  }
+  .hero-left { position: relative; z-index: 1; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--amber);
+    padding: 0.35rem 0.85rem;
+    border-radius: 2px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+  }
+  .hero-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.6rem;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--amber);
+    position: relative;
+  }
+  .hero-subtitle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 2.5rem;
+    border-left: 3px solid var(--amber-light);
+    padding-left: 1rem;
+  }
+  .hero-cta-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--amber);
+    color: var(--ink);
+    padding: 0.9rem 2rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    border: none; cursor: none;
+  }
+  .btn-primary:hover { background: var(--amber-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,130,10,0.3); }
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--ink);
+    padding: 0.9rem 2rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    border-radius: 2px;
+    border: 1.5px solid var(--ink);
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    cursor: none;
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+
+  /* Hero right – stats & visual */
+  .hero-right {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .stat-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,18,7,0.1); }
+  .stat-card.featured {
+    grid-column: 1 / -1;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex; align-items: center; gap: 2rem;
+  }
+  .stat-card.featured .stat-label { color: rgba(253,248,240,0.6); }
+  .stat-num {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .stat-card.featured .stat-num { font-size: 3.5rem; }
+  .stat-label { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  .stat-icon { font-size: 2rem; opacity: 0.25; position: absolute; right: 1rem; bottom: 1rem; }
+  .corner-tag {
+    position: absolute; top: -1px; right: -1px;
+    background: var(--amber);
+    color: var(--ink);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0 4px 0 4px;
+  }
+
+  /* ──────────────── SECTION BASE ──────────────── */
+  section { padding: 6rem 4rem; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+  .section-num {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 5rem; font-weight: 900;
+    color: rgba(212,130,10,0.15);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .section-title-group {}
+  .section-label {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.3rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 900; line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .divider {
+    width: 3rem; height: 3px;
+    background: var(--amber);
+    margin: 1rem 0 0 0;
+  }
+
+  /* ──────────────── EVOLUTION TIMELINE ──────────────── */
+  .evolution { background: var(--cream); }
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--amber), var(--teal-light), var(--amber));
+  }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 3rem 2.5rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-dot {
+    position: absolute; left: -2.5rem;
+    width: 14px; height: 14px;
+    background: var(--paper);
+    border: 2.5px solid var(--amber);
+    border-radius: 50%;
+    top: 0.25rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .timeline-item:hover .timeline-dot { background: var(--amber); transform: scale(1.3); }
+  .timeline-date {
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.4rem;
+  }
+  .timeline-ver {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.4rem; font-weight: 900;
+    margin-bottom: 0.5rem;
+  }
+  .timeline-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; max-width: 560px; }
+  .timeline-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+  .tag {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.amber { background: rgba(212,130,10,0.12); border-color: var(--amber); color: var(--amber); }
+  .tag.teal { background: rgba(15,110,86,0.1); border-color: var(--teal); color: var(--teal); }
+
+  /* ──────────────── SKILLS GRID ──────────────── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .skill-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .skill-card.visible { opacity: 1; transform: translateY(0); }
+  .skill-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(26,18,7,0.1);
+    border-color: var(--amber);
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-icon {
+    font-size: 2.2rem; margin-bottom: 1rem;
+    display: block;
+  }
+  .skill-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.15rem; font-weight: 900;
+    margin-bottom: 0.6rem;
+  }
+  .skill-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.75; }
+  .skill-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .badge-new { background: var(--rust); color: white; }
+  .badge-hot { background: var(--amber); color: var(--ink); }
+  .badge-adv { background: var(--teal); color: white; }
+
+  /* ──────────────── INSTRUCTOR ──────────────── */
+  .instructor { background: var(--ink); color: var(--paper); }
+  .instructor .section-title { color: var(--paper); }
+  .instructor .section-label { color: var(--amber); }
+  .instructor .section-num { color: rgba(245,200,66,0.12); }
+  .instructor-layout {
+    display: grid; grid-template-columns: 1fr 1.5fr;
+    gap: 5rem; align-items: center;
+  }
+  .instructor-portrait {
+    position: relative;
+    aspect-ratio: 3/4;
+    max-width: 340px;
+  }
+  .portrait-frame {
+    width: 100%; height: 100%;
+    background: var(--cream);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portrait-placeholder {
+    font-size: 7rem;
+    filter: grayscale(0.3);
+  }
+  .portrait-border {
+    position: absolute; inset: -12px;
+    border: 1px solid rgba(245,200,66,0.3);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .portrait-tag {
+    position: absolute; bottom: -1rem; left: 1.5rem;
+    background: var(--amber);
+    color: var(--ink);
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    border-radius: 2px;
+  }
+  .instructor-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 2.4rem; font-weight: 900;
+    margin-bottom: 0.5rem;
+    line-height: 1.1;
+  }
+  .instructor-title-text {
+    font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 1.5rem;
+  }
+  .instructor-bio {
+    font-size: 0.95rem;
+    color: rgba(253,248,240,0.7);
+    line-height: 1.85;
+    margin-bottom: 2rem;
+  }
+  .energy-bar {
+    margin-bottom: 1rem;
+  }
+  .energy-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(253,248,240,0.5);
+    margin-bottom: 0.4rem;
+  }
+  .energy-track {
+    height: 4px;
+    background: rgba(253,248,240,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .energy-fill {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 2px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .energy-fill.teal { background: var(--teal-light); }
+  .energy-fill.rust { background: var(--rust); }
+  .quote-block {
+    border-left: 3px solid var(--amber);
+    padding: 1rem 1.5rem;
+    background: rgba(212,130,10,0.08);
+    border-radius: 0 4px 4px 0;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    color: rgba(253,248,240,0.85);
+    line-height: 1.7;
+    margin-top: 2rem;
+  }
+
+  /* ──────────────── TESTIMONIALS ──────────────── */
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  }
+  .testi-card {
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 1.75rem; background: var(--paper);
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .testi-card.visible { opacity: 1; transform: translateY(0); }
+  .testi-stars { font-size: 0.85rem; letter-spacing: 2px; color: var(--amber); margin-bottom: 1rem; }
+  .testi-text { font-size: 0.88rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.2rem; font-style: italic; }
+  .testi-author { font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em; }
+  .testi-role { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .testi-quote-mark {
+    position: absolute; right: 1rem; top: 1rem;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 4rem; font-weight: 900;
+    color: rgba(212,130,10,0.1);
+    line-height: 1;
+  }
+
+  /* ──────────────── CTA BANNER ──────────────── */
+  .cta-banner {
+    background: var(--amber);
+    padding: 5rem 4rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-banner::before {
+    content: 'CLAUDE';
+    position: absolute;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 18vw; font-weight: 900;
+    color: rgba(26,18,7,0.06);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .cta-banner h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900; color: var(--ink);
+    margin-bottom: 1rem; position: relative;
+  }
+  .cta-banner p {
+    font-size: 1.05rem; color: rgba(26,18,7,0.65);
+    margin-bottom: 2.5rem; position: relative;
+  }
+  .cta-banner .btn-primary {
+    background: var(--ink); color: var(--paper);
+    position: relative; font-size: 1rem; padding: 1rem 2.5rem;
+  }
+  .cta-banner .btn-primary:hover { background: var(--paper); color: var(--ink); }
+
+  /* ──────────────── FOOTER ──────────────── */
+  footer {
+    background: var(--ink);
+    color: rgba(253,248,240,0.5);
+    padding: 3rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.95rem; font-weight: 900;
+    color: var(--paper);
+  }
+  .footer-logo span { color: var(--amber); }
+  footer p { font-size: 0.75rem; letter-spacing: 0.06em; }
+
+  /* ──────────────── FLOATING BADGE ──────────────── */
+  .floating-badge {
+    position: fixed; right: 2rem; bottom: 2rem;
+    background: var(--amber);
+    color: var(--ink);
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 0.52rem; font-weight: 800;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-align: center; line-height: 1.3;
+    z-index: 50;
+    animation: spin-slow 12s linear infinite;
+    box-shadow: 0 4px 20px rgba(212,130,10,0.4);
+    cursor: none;
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Claude <span>實戰</span>工作坊</div>
+  <ul class="nav-links">
+    <li><a href="#evolution">演進</a></li>
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#instructor">師資</a></li>
+    <li><a href="#register" class="nav-cta">立即報名</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-text" aria-hidden="true">AI</div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">2025 旗艦課程</div>
+    <h1 class="hero-title">
+      Claude<br>
+      <em>實戰交流</em><br>
+      工作坊
+    </h1>
+    <p class="hero-subtitle">從零到實戰，掌握 AI 時代最強工具</p>
+    <div class="hero-cta-group">
+      <a href="#register" class="btn-primary">立即報名 →</a>
+      <a href="#evolution" class="btn-outline">了解更多</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-card featured">
+      <div>
+        <div class="stat-label">工作坊學員完課率</div>
+        <div class="stat-num">96%</div>
+      </div>
+      <div style="font-size:2.5rem; opacity:0.6">🏆</div>
+    </div>
+    <div class="stat-card">
+      <div class="corner-tag">NEW</div>
+      <div class="stat-num">4.6</div>
+      <div class="stat-label">最新版本</div>
+      <div class="stat-icon">⚡</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">8+</div>
+      <div class="stat-label">實戰技能</div>
+      <div class="stat-icon">🛠</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">1日</div>
+      <div class="stat-label">密集工作坊</div>
+      <div class="stat-icon">📅</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">歷屆學員</div>
+      <div class="stat-icon">👥</div>
+    </div>
+  </div>
+</section>
+
+<!-- EVOLUTION -->
+<section class="evolution" id="evolution">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title-group">
+      <div class="section-label">Claude 演進史</div>
+      <h2 class="section-title">從 1.0 到 4.6<br>見證 AI 質的飛躍</h2>
+      <div class="divider"></div>
+    </div>
+  </div>
+  <div class="timeline" id="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2023 · Q1</div>
+      <div class="timeline-ver">Claude 1.0</div>
+      <div class="timeline-desc">Anthropic 發布首個商業版本，以憲法式 AI（Constitutional AI）為核心，強調安全、誠實與無害的對話原則，在業界引起廣泛關注。</div>
+      <div class="timeline-tags">
+        <span class="tag">Constitutional AI</span>
+        <span class="tag">安全對齊</span>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2023 · Q3</div>
+      <div class="timeline-ver">Claude 2.0</div>
+      <div class="timeline-desc">上下文視窗大幅擴展至 100K tokens，長文分析能力躍升，程式碼理解與生成品質顯著提升，開始支援複雜的多步驟推理任務。</div>
+      <div class="timeline-tags">
+        <span class="tag amber">100K Context</span>
+        <span class="tag">程式碼增強</span>
+        <span class="tag">長文分析</span>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024 · Q1</div>
+      <div class="timeline-ver">Claude 3 系列</div>
+      <div class="timeline-desc">推出 Haiku / Sonnet / Opus 三層架構，多模態視覺理解能力首度登場。Opus 在多項基準測試中超越 GPT-4，成為業界標竿。</div>
+      <div class="timeline-tags">
+        <span class="tag amber">多模態視覺</span>
+        <span class="tag teal">三層架構</span>
+        <span class="tag">超越 GPT-4</span>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024 · Q3</div>
+      <div class="timeline-ver">Claude 3.5 Sonnet</div>
+      <div class="timeline-desc">速度與智能的完美平衡點。Computer Use 功能首次亮相，支援直接操作電腦介面。Artifacts 功能讓程式碼即時預覽，革命性改變工作流程。</div>
+      <div class="timeline-tags">
+        <span class="tag amber">Computer Use</span>
+        <span class="tag teal">Artifacts</span>
+        <span class="tag">速度 ×3</span>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2025 · 最新</div>
+      <div class="timeline-ver">Claude 4.6 ⭐</div>
+      <div class="timeline-desc">本次工作坊重點！原生工具呼叫、MCP 生態系整合、Claude Code 深度開發體驗。記憶系統升級、即時網路搜尋、更強的 Agent 自主執行能力。</div>
+      <div class="timeline-tags">
+        <span class="tag amber">MCP 整合</span>
+        <span class="tag teal">Claude Code</span>
+        <span class="tag amber">Agent 自主</span>
+        <span class="tag">工作坊主角</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title-group">
+      <div class="section-label">工作坊技能樹</div>
+      <h2 class="section-title">8 大實戰 Skill<br>帶你解鎖 Claude 全部潛能</h2>
+      <div class="divider"></div>
+    </div>
+  </div>
+  <div class="skills-grid" id="skillsGrid">
+    <div class="skill-card">
+      <span class="skill-badge badge-hot">HOT</span>
+      <span class="skill-icon">🧠</span>
+      <div class="skill-name">Prompt 工程精髓</div>
+      <div class="skill-desc">掌握系統提示、角色設定、思維鏈（CoT）技巧，學會讓 Claude 輸出符合預期的高品質結果。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-badge badge-new">NEW</span>
+      <span class="skill-icon">🔧</span>
+      <div class="skill-name">Claude Code 實戰</div>
+      <div class="skill-desc">在終端機中直接與 AI 協作開發。從專案架構到 Debug，體驗真正的 AI 輔助開發工作流。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-badge badge-adv">ADV</span>
+      <span class="skill-icon">🔗</span>
+      <div class="skill-name">MCP 工具整合</div>
+      <div class="skill-desc">串接 Notion、Google Calendar、Gmail 等外部工具，打造自動化的 AI 工作流，大幅提升生產力。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📊</span>
+      <div class="skill-name">Artifacts 視覺化</div>
+      <div class="skill-desc">利用 Artifacts 功能即時生成互動式圖表、網頁元件、資料儀表板，讓 AI 直接產出可用的成品。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-badge badge-new">NEW</span>
+      <span class="skill-icon">🤖</span>
+      <div class="skill-name">Agent 自主執行</div>
+      <div class="skill-desc">設計多步驟 AI Agent，讓 Claude 自主規劃、執行、驗證複雜任務，從任務委派到結果回報全自動。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📄</span>
+      <div class="skill-name">文件智慧處理</div>
+      <div class="skill-desc">整合 PDF 解析、OCR 識別、文件摘要技術，將大量非結構化資料轉化為可操作的結構化知識。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-badge badge-hot">HOT</span>
+      <span class="skill-icon">🌐</span>
+      <div class="skill-name">API 串接開發</div>
+      <div class="skill-desc">透過 Anthropic API 將 Claude 嵌入你的產品與系統，學習串流輸出、函數呼叫、多輪對話管理。</div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🎨</span>
+      <div class="skill-name">前端設計協作</div>
+      <div class="skill-desc">以 AI 為設計夥伴，快速生成 HTML/CSS/React 元件，從 Wireframe 到高品質 UI 一氣呵成。</div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTRUCTOR -->
+<section class="instructor" id="instructor">
+  <div class="section-header">
+    <div class="section-num" style="color:rgba(245,200,66,0.12)">03</div>
+    <div class="section-title-group">
+      <div class="section-label">師資介紹</div>
+      <h2 class="section-title" style="color:var(--paper)">充滿能量的實戰派<br>不是教授，是戰友</h2>
+      <div class="divider"></div>
+    </div>
+  </div>
+  <div class="instructor-layout">
+    <div class="instructor-portrait">
+      <div class="portrait-frame">
+        <div class="portrait-placeholder">👨‍💻</div>
+      </div>
+      <div class="portrait-border"></div>
+      <div class="portrait-tag">實戰認證講師</div>
+    </div>
+    <div>
+      <div class="instructor-name">老師</div>
+      <div class="instructor-title-text">Claude 實戰專家 · AI 工作流架構師</div>
+      <p class="instructor-bio">
+        不只是在教你「怎麼用」Claude，而是帶你一起「玩」Claude。上課風格活潑直接，喜歡用真實業務場景示範，讓你當下就看到效果。曾協助超過 500 位學員從 AI 門外漢成長為生產力倍增的實戰高手。
+        <br><br>
+        擅長將複雜的技術概念用幽默易懂的方式拆解，課堂上笑聲不斷，但每個技能都貨真價實。堅信 AI 工具是用來解放人類創造力的，而不是製造焦慮的。
+      </p>
+      <div class="energy-bar" id="bars">
+        <div class="energy-label"><span>課堂活力指數</span><span>99%</span></div>
+        <div class="energy-track"><div class="energy-fill" data-w="99"></div></div>
+      </div>
+      <div class="energy-bar">
+        <div class="energy-label"><span>實戰經驗值</span><span>95%</span></div>
+        <div class="energy-track"><div class="energy-fill teal" data-w="95"></div></div>
+      </div>
+      <div class="energy-bar">
+        <div class="energy-label"><span>幽默感加成</span><span>88%</span></div>
+        <div class="energy-track"><div class="energy-fill rust" data-w="88"></div></div>
+      </div>
+      <div class="quote-block">
+        「AI 不會取代你，但會用 AI 的人會。」<br>
+        — 每堂課都會說至少三次的名言
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-group">
+      <div class="section-label">學員心得</div>
+      <h2 class="section-title">他們說的比我更真實</h2>
+      <div class="divider"></div>
+    </div>
+  </div>
+  <div class="testi-grid" id="testiGrid">
+    <div class="testi-card">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">老師講解方式超級生動，用保險業的實際案例來說明 Claude 的應用，我直接回去把客戶 Notion 資料庫全部用 MCP 串起來了！</div>
+      <div class="testi-author">Kevin C.</div>
+      <div class="testi-role">保險業務主任 · TC813 團隊</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">原本以為 AI 很難，但老師把 Claude Code 教得像在玩遊戲一樣。一天下來我已經能自己寫 Prompt 範本，效率提升至少三倍。</div>
+      <div class="testi-author">Mandy L.</div>
+      <div class="testi-role">電商行銷企劃</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">終於搞懂 MCP 是什麼了！老師現場 demo 串接 Google Calendar 的時候全場都跪下了，太實用了，直接解決我工作上最大的痛點。</div>
+      <div class="testi-author">Daniel W.</div>
+      <div class="testi-role">軟體工程師</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-banner" id="register">
+  <h2>準備好了嗎？<br>一天改變工作方式</h2>
+  <p>名額有限，下一期即將額滿。立即報名確保你的位置。</p>
+  <a href="#" class="btn-primary" onclick="return false;" style="display:inline-flex; gap:8px">
+    立即報名 → <span style="opacity:0.6; font-weight:400">免費諮詢</span>
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Claude <span>實戰</span>交流工作坊</div>
+  <p>© 2025 Claude 實戰交流工作坊 · 打造 AI 時代的競爭力</p>
+  <p style="font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase;">Powered by Anthropic Claude 4.6</p>
+</footer>
+
+<div class="floating-badge" aria-hidden="true">立即<br>報名</div>
+
+<script>
+  // Custom cursor
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Intersection Observer for animations
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 120);
+        // energy bars
+        e.target.querySelectorAll && e.target.querySelectorAll('.energy-fill').forEach(f => {
+          f.style.width = f.dataset.w + '%';
+        });
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.timeline-item, .skill-card, .testi-card').forEach(el => io.observe(el));
+
+  // Energy bars observer
+  const barsEl = document.getElementById('bars');
+  const barObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      document.querySelectorAll('.energy-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
+      barObs.disconnect();
+    }
+  }, { threshold: 0.3 });
+  if (barsEl) barObs.observe(barsEl);
+</script>
+</body>
+</html>
